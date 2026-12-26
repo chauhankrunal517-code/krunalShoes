@@ -4,7 +4,7 @@
 @section('title', 'Dashboard')
 @section('page-heading', 'Dashboard')
 
-@section('content')
+@section('admin-content')
 
 <div>
     <h2 class="font-['Poppins'] text-2xl font-bold text-[#101b2d]">
@@ -185,7 +185,7 @@
             @enderror
 
             <p class="mt-2 text-xs text-slate-500">
-                Maximum file size: 16 MB.
+                Maximum file size: 32 MB.
             </p>
 
         </div>

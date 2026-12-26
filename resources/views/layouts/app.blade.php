@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body @if(request()->routeIs('admin.*')) class="admin-shell" data-admin-shell data-admin-theme="light" @endif>
     <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div class="container-shell flex h-20 items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="font-['Poppins'] text-xl font-black tracking-tight text-[#101b2d] sm:text-2xl">

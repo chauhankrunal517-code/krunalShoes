@@ -2,7 +2,7 @@
 <article class="group overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
     <a href="{{ route('shop.show', $product) }}" class="relative block aspect-[4/3] overflow-hidden bg-[#f4f6f8]">
         <img src="{{ $product->image ? (str_starts_with($product->image, 'images/') ? asset($product->image) : asset('storage/'.$product->image)) : asset('images/shoe-placeholder.svg') }}" alt="{{ $product->name }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
-        @if($product->discount_percentage)
+        @if($product->discount_percentage > 0)
             <span class="absolute left-3 top-3 rounded-full bg-[#ff6b35] px-3 py-1 text-xs font-bold text-white">{{ $product->discount_percentage }}% OFF</span>
         @endif
     </a>

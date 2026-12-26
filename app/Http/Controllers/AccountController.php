@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\Review;
 use App\Models\WishlistItem;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,30 @@ class AccountController extends Controller
 
     public function profile(Request $request): View
     {
-        return view('account.profile', ['user' => $request->user()]);
+        $user = $request->user();
+        $user->loadCount(['orders', 'addresses', 'wishlistItems']);
+
+        $recentOrders = $user->orders()->latest()->take(4)->get();
+        $totalSpent = $user->orders()->where('payment_status', 'paid')->sum('grand_total');
+        $defaultAddress = $user->addresses()
+            ->orderByDesc('is_default_shipping')
+            ->latest()
+            ->first();
+        $wishlistProductIds = $user->wishlistItems()->pluck('product_id')->all();
+        $recommendedProducts = Product::query()
+            ->where('is_active', true)
+            ->latest()
+            ->take(4)
+            ->get();
+
+        return view('account.profile', compact(
+            'user',
+            'recentOrders',
+            'totalSpent',
+            'defaultAddress',
+            'wishlistProductIds',
+            'recommendedProducts',
+        ));
     }
 
     public function updateProfile(Request $request): RedirectResponse

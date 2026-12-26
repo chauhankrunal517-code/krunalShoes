@@ -31,7 +31,6 @@ Route::view('/privacy', 'pages.privacy')->name('privacy');
 Route::view('/terms', 'pages.terms')->name('terms');
 Route::view('/faq', 'pages.faq')->name('faq');
 
-
 /*
 |--------------------------------------------------------------------------
 | Contact Form
@@ -52,7 +51,6 @@ Route::post('/contact', function (Request $request) {
     );
 
 })->name('contact.submit');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -94,7 +92,6 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-
 /*
 |--------------------------------------------------------------------------
 | Shopping Cart Routes
@@ -112,7 +109,6 @@ Route::patch('/cart/{cartItem}', [CartController::class, 'update'])
 
 Route::delete('/cart/{cartItem}', [CartController::class, 'destroy'])
     ->name('cart.destroy');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -138,7 +134,6 @@ Route::get('/checkout/{order}/invoice', [CheckoutController::class, 'invoice'])
 Route::post('/checkout/{order}/invoice/email', [CheckoutController::class, 'emailInvoice'])
     ->middleware('auth')
     ->name('checkout.invoice.email');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -189,7 +184,6 @@ Route::middleware('auth')
 
     });
 
-
 /*
 |--------------------------------------------------------------------------
 | Admin Routes
@@ -204,7 +198,6 @@ Route::middleware(['auth', 'admin'])
         // Dashboard
         Route::get('/', [AdminController::class, 'dashboard'])
             ->name('dashboard');
-
 
         // Products
         Route::get('/products', [AdminController::class, 'products'])
@@ -223,6 +216,8 @@ Route::middleware(['auth', 'admin'])
         Route::put('/products/{product}', [AdminController::class, 'updateProduct'])
             ->name('products.update');
 
+        Route::delete('/products/{product}', [AdminController::class, 'destroyProduct'])
+            ->name('products.destroy');
 
         // Orders
         Route::get('/orders', [AdminController::class, 'orders'])
@@ -231,11 +226,9 @@ Route::middleware(['auth', 'admin'])
         Route::put('/orders/{order}', [AdminController::class, 'updateOrder'])
             ->name('orders.update');
 
-
         // Customers
         Route::get('/customers', [AdminController::class, 'customers'])
             ->name('customers');
-
 
         // Inventory
         Route::get('/inventory', [AdminController::class, 'inventory'])
@@ -244,11 +237,9 @@ Route::middleware(['auth', 'admin'])
         Route::patch('/inventory/{product}/stock', [AdminController::class, 'updateStock'])
             ->name('inventory.stock');
 
-
         // Reports
         Route::get('/reports', [AdminController::class, 'reports'])
             ->name('reports');
-
 
         // Coupons
         Route::get('/coupons', [AdminController::class, 'coupons'])
@@ -256,7 +247,6 @@ Route::middleware(['auth', 'admin'])
 
         Route::post('/coupons', [AdminController::class, 'storeCoupon'])
             ->name('coupons.store');
-
 
         // Settings
         Route::get('/settings', [AdminController::class, 'settings'])

@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Reports')
 @section('page-heading', 'Reports')
-@section('content')
+@section('admin-content')
 <div>
     <h2 class="font-['Poppins'] text-2xl font-bold text-[#101b2d]">Sales reports</h2>
     <p class="mt-1 text-sm text-slate-500">Monthly order performance and top-selling products.</p>

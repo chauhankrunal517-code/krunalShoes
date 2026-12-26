@@ -34,7 +34,7 @@ class AuthController extends Controller
                 return redirect()->route('admin.dashboard');
             }
 
-            return redirect()->intended(route('account.dashboard'));
+            return redirect()->intended(route('home'));
         }
 
         return back()->withErrors(['email' => 'The provided credentials do not match our records.']);
@@ -122,10 +122,12 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        $redirectRoute = $request->user()->role === 'admin' ? 'login' : 'home';
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home');
+        return redirect()->route($redirectRoute);
     }
 }

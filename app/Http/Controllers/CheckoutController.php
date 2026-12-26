@@ -35,8 +35,10 @@ class CheckoutController extends Controller
         abort_if($items->isEmpty(), 302, 'Your cart is empty.');
 
         $subtotal = $items->sum(fn (CartItem $item) => (float) $item->product->selling_price * $item->quantity);
-        $gst = round($subtotal * 0.18, 2);
-        $delivery = $subtotal >= 999 ? 0 : 79;
+        $gst = round($subtotal * (float) config('store.tax.rate') / 100, 2);
+        $delivery = $subtotal >= (float) config('store.shipping.free_threshold')
+            ? 0
+            : (float) config('store.shipping.fee');
 
         return view('checkout.index', compact('items', 'subtotal', 'gst', 'delivery'));
     }
@@ -88,8 +90,10 @@ class CheckoutController extends Controller
                 }
             }
 
-            $gst = round(($subtotal - $discount) * 0.18, 2);
-            $delivery = $subtotal >= 999 ? 0 : 79;
+            $gst = round(($subtotal - $discount) * (float) config('store.tax.rate') / 100, 2);
+            $delivery = $subtotal >= (float) config('store.shipping.free_threshold')
+                ? 0
+                : (float) config('store.shipping.fee');
             $grandTotal = round($subtotal - $discount + $gst + $delivery, 2);
             $shippingAddress = implode(', ', [
                 $validated['house'],

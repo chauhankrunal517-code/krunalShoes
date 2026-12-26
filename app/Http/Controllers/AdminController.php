@@ -10,6 +10,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -157,13 +160,13 @@ class AdminController extends Controller
             'discount_percentage' => ['nullable', 'integer', 'between:0,100'],
             'stock' => ['required', 'integer', 'min:0'],
             'description' => ['nullable', 'string'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:16384'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:32768'],
             'is_featured' => ['nullable', 'boolean'],
             'is_new_arrival' => ['nullable', 'boolean'],
             'is_best_seller' => ['nullable', 'boolean'],
         ], [
-            'image.max' => 'The image must be 16 MB or smaller.',
-            'image.uploaded' => 'The image could not be uploaded. Select a JPG, PNG, or WebP image no larger than 16 MB.',
+            'image.max' => 'The image must be 32 MB or smaller.',
+            'image.uploaded' => $this->imageUploadErrorMessage($request),
         ]);
 
         $categoryGender = Category::whereKey($validated['category_id'])->value('gender');
@@ -188,7 +191,7 @@ class AdminController extends Controller
 
         Product::create($validated);
 
-        return back()->with('success', 'Product created.');
+        return back()->with('success', 'Product added successfully!');
     }
 
     public function updateProduct(Request $request, Product $product): RedirectResponse
@@ -204,10 +207,10 @@ class AdminController extends Controller
             'discount_percentage' => ['nullable', 'integer', 'between:0,100'],
             'stock' => ['required', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:16384'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:32768'],
         ], [
-            'image.max' => 'The image must be 16 MB or smaller.',
-            'image.uploaded' => 'The image could not be uploaded. Select a JPG, PNG, or WebP image no larger than 16 MB.',
+            'image.max' => 'The image must be 32 MB or smaller.',
+            'image.uploaded' => $this->imageUploadErrorMessage($request),
         ]);
 
         $categoryGender = Category::whereKey($validated['category_id'])->value('gender');
@@ -223,7 +226,52 @@ class AdminController extends Controller
 
         $product->update($validated);
 
-        return back()->with('success', 'Product updated.');
+        return back()->with('success', 'Product updated successfully!');
+    }
+
+    public function destroyProduct(Product $product): RedirectResponse
+    {
+        $productId = $product->id;
+        $imagePath = $product->image;
+
+        $product->delete();
+
+        if (
+            $imagePath !== null
+            && str_starts_with($imagePath, 'products/')
+            && Storage::disk('public')->exists($imagePath)
+            && ! Storage::disk('public')->delete($imagePath)
+        ) {
+            Log::warning('Unable to remove a deleted product image.', [
+                'product_id' => $productId,
+                'image_path' => $imagePath,
+            ]);
+        }
+
+        return back()->with('success', 'Product deleted successfully!');
+    }
+
+    private function imageUploadErrorMessage(Request $request): string
+    {
+        $image = $request->file('image');
+
+        if (! $image instanceof UploadedFile || $image->isValid()) {
+            return 'PHP could not receive the image. Retry with a JPG, PNG, or WebP file up to 32 MB.';
+        }
+
+        $uploadError = $image->getError();
+        Log::warning('Product image upload failed before Laravel could process it.', [
+            'upload_error_code' => $uploadError,
+        ]);
+
+        return match ($uploadError) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'PHP rejected the image because it exceeded the server upload limit. The application allows files up to 32 MB.',
+            UPLOAD_ERR_PARTIAL => 'The image upload was interrupted. Please try uploading it again.',
+            UPLOAD_ERR_NO_TMP_DIR => 'PHP could not find its upload temporary directory. Check the PHP upload_tmp_dir setting.',
+            UPLOAD_ERR_CANT_WRITE => 'PHP could not write the uploaded image to temporary storage. Check the temporary directory permissions and available disk space.',
+            UPLOAD_ERR_EXTENSION => 'A PHP extension stopped the image upload. Check the PHP error log.',
+            default => 'PHP rejected the image upload (error code '.$uploadError.'). Check the PHP error log.',
+        };
     }
 
     public function orders(): View
@@ -293,7 +341,20 @@ class AdminController extends Controller
 
     public function settings(): View
     {
-        return view('admin.settings.index');
+        $settings = [
+            'store_name' => config('app.name'),
+            'store_url' => config('app.url'),
+            'contact_email' => config('mail.from.address'),
+            'contact_phone' => null,
+            'currency_code' => config('store.currency.code'),
+            'currency_symbol' => config('store.currency.symbol'),
+            'tax_name' => config('store.tax.name'),
+            'tax_rate' => (float) config('store.tax.rate'),
+            'shipping_fee' => (float) config('store.shipping.fee'),
+            'free_shipping_threshold' => (float) config('store.shipping.free_threshold'),
+        ];
+
+        return view('admin.settings.index', compact('settings'));
     }
 
     public function coupons(): View

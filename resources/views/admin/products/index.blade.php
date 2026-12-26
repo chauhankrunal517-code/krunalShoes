@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Products')
 @section('page-heading', 'Products')
-@section('content')
+@section('admin-content')
 <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
         <h2 class="font-['Poppins'] text-2xl font-bold text-[#101b2d]">Products</h2>
@@ -119,23 +119,38 @@
                             </td>
                             <td class="p-4 text-slate-500">{{ $product->updated_at->format('d M, Y') }}</td>
                             <td class="p-4">
-                                <details class="relative">
-                                    <summary class="cursor-pointer list-none rounded-lg border border-slate-200 px-3 py-2 font-bold">Edit</summary>
-                                    <form method="POST" action="{{ route('admin.products.update', $product) }}" enctype="multipart/form-data" class="absolute right-0 z-20 mt-2 grid w-72 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
+                                <div class="flex items-start gap-2">
+                                    <details class="relative">
+                                        <summary aria-label="Edit {{ $product->name }}" title="Edit product" class="cursor-pointer list-none rounded-lg border border-slate-200 p-2 font-bold">
+                                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                                <path d="m13.5 3.5 3 3M3 17l4-.8L16.2 7a2.1 2.1 0 0 0-3-3L4 13.2 3 17Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </summary>
+                                        <form method="POST" action="{{ route('admin.products.update', $product) }}" enctype="multipart/form-data" class="absolute right-0 z-20 mt-2 grid w-72 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
+                                            @csrf
+                                            @method('PUT')
+                                            <input name="name" value="{{ $product->name }}" class="form-input" required>
+                                            <input name="sku" value="{{ $product->sku }}" class="form-input" required>
+                                            <input name="brand" value="{{ $product->brand }}" class="form-input" required>
+                                            <select name="category_id" class="form-input">@foreach($categories as $category)<option value="{{ $category->id }}" @selected($category->id === $product->category_id)>{{ $category->name }}</option>@endforeach</select>
+                                            <select name="gender" class="form-input">@foreach(['men','women','kids','unisex'] as $gender)<option value="{{ $gender }}" @selected($gender === $product->gender)>{{ ucfirst($gender) }}</option>@endforeach</select>
+                                            <input type="number" min="0" step="0.01" name="selling_price" value="{{ $product->selling_price }}" class="form-input" required>
+                                            <input type="number" min="0" name="stock" value="{{ $product->stock }}" class="form-input" required>
+                                            <input type="file" accept="image/jpeg,image/png,image/webp" name="image" class="form-input" title="JPG, PNG, or WebP; up to 32 MB">
+                                            <select name="is_active" class="form-input"><option value="1" @selected($product->is_active)>Active</option><option value="0" @selected(! $product->is_active)>Inactive</option></select>
+                                            <button class="btn-primary py-2" type="submit">Save changes</button>
+                                        </form>
+                                    </details>
+                                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Delete this product permanently?');">
                                         @csrf
-                                        @method('PUT')
-                                        <input name="name" value="{{ $product->name }}" class="form-input" required>
-                                        <input name="sku" value="{{ $product->sku }}" class="form-input" required>
-                                        <input name="brand" value="{{ $product->brand }}" class="form-input" required>
-                                        <select name="category_id" class="form-input">@foreach($categories as $category)<option value="{{ $category->id }}" @selected($category->id === $product->category_id)>{{ $category->name }}</option>@endforeach</select>
-                                        <select name="gender" class="form-input">@foreach(['men','women','kids','unisex'] as $gender)<option value="{{ $gender }}" @selected($gender === $product->gender)>{{ ucfirst($gender) }}</option>@endforeach</select>
-                                        <input type="number" min="0" step="0.01" name="selling_price" value="{{ $product->selling_price }}" class="form-input" required>
-                                        <input type="number" min="0" name="stock" value="{{ $product->stock }}" class="form-input" required>
-                                        <input type="file" accept="image/jpeg,image/png,image/webp" name="image" class="form-input" title="JPG, PNG, or WebP; up to 16 MB">
-                                        <select name="is_active" class="form-input"><option value="1" @selected($product->is_active)>Active</option><option value="0" @selected(! $product->is_active)>Inactive</option></select>
-                                        <button class="btn-primary py-2" type="submit">Save changes</button>
+                                        @method('DELETE')
+                                        <button type="submit" aria-label="Delete {{ $product->name }}" title="Delete product" class="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50">
+                                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                                <path d="M4 6h12m-10 0 .7 10h6.6L14 6M8 6V4h4v2m-3 3v4m2-4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </button>
                                     </form>
-                                </details>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -165,7 +180,7 @@
         <input type="number" min="0" name="stock" value="{{ old('stock') }}" class="form-input" placeholder="Stock quantity" required>
         <div class="sm:col-span-2 xl:col-span-1">
             <input type="file" accept="image/jpeg,image/png,image/webp" name="image" class="form-input w-full">
-            <p class="mt-1 text-xs text-slate-500">JPG, PNG, or WebP · up to 16 MB</p>
+            <p class="mt-1 text-xs text-slate-500">JPG, PNG, or WebP · up to 32 MB</p>
         </div>
         <textarea name="description" rows="2" class="form-input sm:col-span-2 xl:col-span-3" placeholder="Product description">{{ old('description') }}</textarea>
         <div class="flex flex-wrap gap-5 text-sm sm:col-span-2 xl:col-span-3">

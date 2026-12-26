@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Coupons')
 @section('page-heading', 'Coupons')
-@section('content')
+@section('admin-content')
 <div>
     <h2 class="font-['Poppins'] text-2xl font-bold text-[#101b2d]">Offers and coupons</h2>
     <p class="mt-1 text-sm text-slate-500">Create discounts for your customers.</p>

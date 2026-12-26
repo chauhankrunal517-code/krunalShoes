@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Inventory')
 @section('page-heading', 'Inventory')
-@section('content')
+@section('admin-content')
 <div>
     <h2 class="font-['Poppins'] text-2xl font-bold text-[#101b2d]">Inventory</h2>
     <p class="mt-1 text-sm text-slate-500">Track product availability and replenish low stock.</p>
