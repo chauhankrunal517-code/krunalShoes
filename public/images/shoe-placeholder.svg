@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Footwear placeholder">
+  <rect width="800" height="600" fill="#f4f6f8"/>
+  <circle cx="400" cy="290" r="230" fill="#ffffff"/>
+  <path d="M185 326c70-23 139-84 190-133 34-33 78-25 98 9l50 86c12 21 25 33 54 41l75 21c22 6 38 27 38 50v16H150v-41c0-25 12-42 35-49z" fill="#101b2d"/>
+  <path d="M150 416h540v28c0 13-10 23-23 23H173c-13 0-23-10-23-23z" fill="#ff6b35"/>
+  <path d="M292 278l87 66M338 238l92 69M387 207l76 64" fill="none" stroke="#35a7ff" stroke-width="18" stroke-linecap="round"/>
+</svg>

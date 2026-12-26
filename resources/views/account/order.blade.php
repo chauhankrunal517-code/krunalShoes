@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title','Order Details')
+@section('content')
+<section class="container-shell py-12"><div class="grid gap-8 lg:grid-cols-[240px_1fr]">@include('account.partials.nav')<div><div class="flex items-center justify-between"><h1 class="text-3xl font-black text-[#101b2d]">{{ $order->order_number }}</h1><span class="rounded-full bg-slate-100 px-4 py-2 text-sm font-bold">{{ ucfirst($order->status) }}</span></div><div class="mt-6 grid gap-4">@foreach($order->items as $item)<article class="rounded-2xl border border-slate-200 bg-white p-5"><div class="flex items-center justify-between"><strong>{{ $item->product_name }}</strong><strong>₹{{ number_format($item->line_total,2) }}</strong></div><p class="mt-2 text-sm text-slate-500">Size: {{ $item->size ?? 'Standard' }} • Quantity: {{ $item->quantity }}</p></article>@endforeach</div>@if(in_array($order->status,['placed','confirmed']))<form method="POST" action="{{ route('account.orders.cancel',$order) }}" class="mt-6">@csrf<button class="btn-secondary text-red-500" type="submit">Cancel order</button></form>@endif</div></div></section>
+@endsection

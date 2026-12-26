@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Poppins', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+    html { scroll-behavior: smooth; }
+    body { @apply bg-[#f4f6f8] text-[#222831] antialiased; }
+    [x-cloak] { display: none !important; }
+}
+
+@layer components {
+    .container-shell { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+    .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#ff6b35] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-[#e85d2a]; }
+    .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[#101b2d] transition hover:border-[#101b2d]; }
+    .form-input { @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#35a7ff] focus:ring-4 focus:ring-sky-100; }
+    .section-title { @apply text-3xl font-black tracking-tight text-[#101b2d] sm:text-4xl; }
+}
